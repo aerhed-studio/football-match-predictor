@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server'
 import { getFixtureById } from '@/lib/db/fixtures'
 
-export async function GET(request: Request, { params }: { params: { id: string } }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const fixture = await getFixtureById(parseInt(params.id))
+    const { id } = await params
+    const fixture = await getFixtureById(parseInt(id))
     
     if (!fixture) {
       return NextResponse.json(
