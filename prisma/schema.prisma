@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       String    @id @default(cuid())
+  name     String?
+  email    String    @unique
+  image    String?
+  role     UserRole?
+  tier     UserTier?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+enum UserRole {
+  ADMIN
+  USER
+}
+
+enum UserTier {
+  FREE
+  PREMIUM
+}
+
+model Team {
+  id          String    @id @default(cuid())
+  name        String
+  logo        String?
+  country     String?
+  founded     Int?
+  venue       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model League {
+  id          String    @id @default(cuid())
+  name        String
+  country     String?
+  season      Int?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Fixture {
+  id            String    @id @default(cuid())
+  homeTeamId    String
+  awayTeamId    String
+  leagueId      String
+  date          DateTime
+  status        String
+  homeScore     Int?
+  awayScore     Int?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  homeTeam Team @relation("HomeTeam", fields: [homeTeamId], references: [id])
+  awayTeam Team @relation("AwayTeam", fields: [awayTeamId], references: [id])
+  league   League @relation(fields: [leagueId], references: [id])
+}
+
+model OddsMarket {
+  id           String    @id @default(cuid())
+  name         String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model SignalOutcome {
+  id           String    @id @default(cuid())
+  name         String
+  description  String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
